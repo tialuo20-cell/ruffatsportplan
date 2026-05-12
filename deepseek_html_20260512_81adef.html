@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🏃 全能运动打卡 | 每日锻炼记录</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    :root {
+      --bg: #f4f7fc;
+      --card: #ffffff;
+      --text: #1e2a3e;
+      --sub: #546e7a;
+      --primary: #10ac84;
+      --primary-light: #55efc4;
+      --danger: #ff7675;
+      --danger-dark: #e15f5f;
+      --stat: #eef2f5;
+      --border: #e2e8f0;
+      --accent-glow: rgba(16, 172, 132, 0.15);
+    }
+
+    .dark {
+      --bg: #121826;
+      --card: #1e2a3a;
+      --text: #ecf0f3;
+      --sub: #bdc5d1;
+      --primary: #1dd1a1;
+      --primary-light: #2ecc71;
+      --danger: #ff8a7a;
+      --danger-dark: #e06c5e;
+      --stat: #253544;
+      --border: #2c3e4e;
+      --accent-glow: rgba(29, 209, 161, 0.2);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', Roboto, sans-serif;
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 0 18px 32px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 1.6rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+      backdrop-filter: blur(0px);
+      border: 1px solid var(--border);
+      transition: transform 0.1s;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, var(--text) 0%, var(--primary) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    #today {
+      color: var(--sub);
+      font-weight: 500;
+      font-size: 0.85rem;
+      background: var(--stat);
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 60px;
+      margin: 8px 0 4px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin: 24px 0 28px;
+    }
+
+    .stat {
+      flex: 1;
+      background: var(--stat);
+      padding: 14px 8px;
+      border-radius: 24px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .stat .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .btn {
+      padding: 14px 18px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 6px 0;
+      width: 100%;
+      font-family: inherit;
+      transition: 0.15s linear;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--stat);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(16, 172, 132, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      background: #0e9c74;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      box-shadow: 0 2px 8px rgba(255, 118, 117, 0.2);
+    }
+
+    .btn-secondary {
+      background: #74b9ff;
+      color: #1e2a3a;
+    }
+
+    .dark .btn-secondary {
+      background: #3b5f8a;
+      color: white;
+    }
+
+    .btn-dark {
+      background: #34495e;
+      color: white;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0 8px;
+    }
+
+    .row .btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+
+    .log {
+      text-align: left;
+      padding: 1.5rem;
+    }
+
+    .log h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      margin-bottom: 18px;
+    }
+
+    .item {
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-badge {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--primary);
+    }
+
+    .sport-detail {
+      font-size: 0.9rem;
+    }
+
+    .del {
+      color: var(--danger);
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 118, 117, 0.1);
+      border-radius: 60px;
+      transition: 0.1s;
+    }
+
+    .del:active {
+      background: rgba(255, 118, 117, 0.3);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--sub);
+      padding: 30px 0;
+      font-style: italic;
+    }
+
+    #analysis {
+      background: var(--stat);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 6px;
+      font-weight: 500;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .analysis-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .analysis-label {
+      color: var(--sub);
+    }
+
+    .analysis-value {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      margin-top: 12px;
+      color: var(--sub);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0 16px 24px;
+        margin: 12px auto;
+      }
+      .stat .num {
+        font-size: 24px;
+      }
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>🏃 全能运动打卡</h1>
+    <div id="today"></div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="total">0</div><div class="label">总打卡</div></div>
+      <div class="stat"><div class="num" id="streak">0</div><div class="label">最长连击</div></div>
+      <div class="stat"><div class="num" id="minTotal">0</div><div class="label">总分钟</div></div>
+    </div>
+
+    <button class="btn btn-primary" id="checkinBtn">✅ 今日打卡</button>
+    <div class="row">
+      <button class="btn btn-secondary" id="exportBtn">💾 导出记录</button>
+      <button class="btn btn-dark" id="themeToggle">🌙 切换主题</button>
+    </div>
+    <button class="btn btn-danger" id="clearAllBtn">🗑️ 清空所有</button>
+  </div>
+
+  <div class="card log">
+    <h3>📊 运动分析</h3>
+    <div id="analysis"></div>
+  </div>
+
+  <div class="card log" id="logContainer">
+    <h3>📜 打卡历史</h3>
+    <div id="logList"></div>
+  </div>
+  <footer>持续记录 · 拥抱健康 💪</footer>
+
+  <script>
+    // ---------- 辅助函数 ----------
+    const STORAGE_KEY = 'sports_records';
+    const THEME_KEY = 'sports_theme';
+
+    // 获取今日标准 YYYY-MM-DD 格式 (用于存储与比较)
+    function getTodayKey() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // 显示友好中文日期
+    function formatDisplayDate(dateStr) {
+      const [year, month, day] = dateStr.split('-');
+      return `${year}年${parseInt(month)}月${parseInt(day)}日`;
+    }
+
+    // 获取原始记录对象 { "2025-03-01": { type: "跑步", minute: 30 }, ... }
+    function getRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        console.warn("读取失败", e);
+        return {};
+      }
+    }
+
+    // 保存记录
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    // 刷新全部UI (统计 + 历史 + 分析)
+    function refreshUI() {
+      renderStats();
+      renderHistory();
+      renderAnalysis();
+    }
+
+    // 计算总打卡次数，连续打卡 (按照自然日连续，可跨月，不要求前一日必须运动但以日期差1天为连续)
+    // 同时计算最长连续天数 (基于所有日期排序，检测最大连续)
+    function computeStreaks(records) {
+      const dates = Object.keys(records).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
+      if (dates.length === 0) return { currentStreak: 0, maxStreak: 0 };
+      
+      // 日期转为数值时间戳排序 (升序 old -> new)
+      const sortedDates = dates.map(d => new Date(d)).sort((a, b) => a - b);
+      let maxStreak = 1;
+      let currentStreak = 1;
+      
+      // 计算最长连续
+      for (let i = 1; i < sortedDates.length; i++) {
+        const diffDays = (sortedDates[i] - sortedDates[i-1]) / (1000 * 60 * 60 * 24);
+        if (diffDays === 1) {
+          currentStreak++;
+          maxStreak = Math.max(maxStreak, currentStreak);
+        } else {
+          currentStreak = 1;
+        }
+      }
+      
+      // 计算当前连续 (从今天往回看)
+      let continuous = 0;
+      const todayDate = new Date(getTodayKey());
+      let checkDate = new Date(todayDate);
+      while (true) {
+        const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+        if (records[key]) {
+          continuous++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      
+      return { currentStreak: continuous, maxStreak: maxStreak };
+    }
+
+    // 统计总分钟 + 总次数 + 连击等
+    function renderStats() {
+      const records = getRecords();
+      const totalDays = Object.keys(records).length;
+      let totalMinutes = 0;
+      for (let key in records) {
+        const mins = Number(records[key]?.minute);
+        if (!isNaN(mins)) totalMinutes += mins;
+      }
+      
+      const { currentStreak, maxStreak } = computeStreaks(records);
+      
+      document.getElementById('total').innerText = totalDays;
+      document.getElementById('streak').innerText = maxStreak;   // 展示最长连击成就感更高
+      document.getElementById('minTotal').innerText = totalMinutes;
+      // 额外保留属性在节点上可供调试，但不影响
+    }
+
+    // 渲染打卡历史 (降序)
+    function renderHistory() {
+      const records = getRecords();
+      const logListDiv = document.getElementById('logList');
+      if (!logListDiv) return;
+      
+      const dates = Object.keys(records).sort((a,b) => new Date(b) - new Date(a));
+      if (dates.length === 0) {
+        logListDiv.innerHTML = '<div class="empty">✨ 暂无记录，立即打卡吧～</div>';
+        return;
+      }
+      
+      let html = '';
+      dates.forEach(date => {
+        const item = records[date];
+        const sportType = item?.type || '未知运动';
+        const minutes = item?.minute || 0;
+        const displayDate = formatDisplayDate(date);
+        html += `
+          <div class="item">
+            <div class="item-left">
+              <span class="date-badge">📅 ${displayDate}</span>
+              <span class="sport-detail">🏋️ ${escapeHtml(sportType)} &nbsp;|&nbsp; ⏱️ ${minutes} 分钟</span>
+            </div>
+            <span class="del" data-date="${date}" onclick="deleteRecord('${date}')">删除</span>
+          </div>
+        `;
+      });
+      logListDiv.innerHTML = html;
+    }
+    
+    // 简易防XSS
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+        return c;
+      });
+    }
+
+    // 运动分析: 最常运动(按次数)、近7天打卡天数、近30天打卡天数、总运动类型比重
+    function renderAnalysis() {
+      const records = getRecords();
+      const entries = Object.entries(records);
+      if (entries.length === 0) {
+        document.getElementById('analysis').innerHTML = `
+          <div style="text-align:center; color:var(--sub);">📭 暂无运动数据，打卡后解锁分析~</div>
+        `;
+        return;
+      }
+      
+      // 1. 最常运动类型 (按打卡次数)
+      const typeCount = new Map();
+      let totalMinsAll = 0;
+      for (const [date, info] of entries) {
+        const type = info.type || '其他';
+        const minute = Number(info.minute) || 0;
+        totalMinsAll += minute;
+        typeCount.set(type, (typeCount.get(type) || 0) + 1);
+      }
+      let mostFreqType = '无';
+      let maxCount = 0;
+      for (const [type, cnt] of typeCount.entries()) {
+        if (cnt > maxCount) {
+          maxCount = cnt;
+          mostFreqType = type;
+        }
+      }
+      
+      // 2. 近7天 & 近30天打卡天数 (基于当前日期)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let last7days = 0;
+      let last30days = 0;
+      
+      for (const dateStr of Object.keys(records)) {
+        const recordDate = new Date(dateStr);
+        if (isNaN(recordDate.getTime())) continue;
+        recordDate.setHours(0, 0, 0, 0);
+        const diffDays = (today - recordDate) / (1000 * 60 * 60 * 24);
+        if (diffDays >= 0 && diffDays <= 7) last7days++;
+        if (diffDays >= 0 && diffDays <= 30) last30days++;
+      }
+      
+      // 3. 最爱锻炼时段 (附加趣味分析：统计最近平均时长)
+      let totalDuration = 0;
+      for (const info of Object.values(records)) {
+        totalDuration += Number(info.minute) || 0;
+      }
+      const avgMins = entries.length ? (totalDuration / entries.length).toFixed(1) : 0;
+      
+      // 附加建议
+      let suggestion = '';
+      if (last7days >= 5) suggestion = '🔥 本周运动热情高涨，继续保持！';
+      else if (last7days >= 3) suggestion = '⭐ 运动习惯正在养成，再坚持两天变自律达人';
+      else if (last7days > 0) suggestion = '🌱 增加频率效果更佳，一起加油~';
+      else suggestion = '🏁 从今天开始打卡吧，每一步都算数！';
+      
+      const analysisHtml = `
+        <div class="analysis-item"><span class="analysis-label">🏆 最常运动</span><span class="analysis-value">${escapeHtml(mostFreqType)} (${maxCount}次)</span></div>
+        <div class="analysis-item"><span class="analysis-label">📆 近7天打卡</span><span class="analysis-value">${last7days} 天</span></div>
+        <div class="analysis-item"><span class="analysis-label">📅 近30天打卡</span><span class="analysis-value">${last30days} 天</span></div>
+        <div class="analysis-item"><span class="analysis-label">⚡ 平均时长</span><span class="analysis-value">${avgMins} 分钟/次</span></div>
+        <div class="analysis-item"><span class="analysis-label">💡 运动建议</span><span class="analysis-value">${suggestion}</span></div>
+      `;
+      document.getElementById('analysis').innerHTML = analysisHtml;
+    }
+    
+    // 删除指定日期记录 (全局函数)
+    window.deleteRecord = function(dateStr) {
+      if (!confirm(`确定删除 ${formatDisplayDate(dateStr)} 的运动记录吗？`)) return;
+      const records = getRecords();
+      if (records[dateStr]) {
+        delete records[dateStr];
+        saveRecords(records);
+        refreshUI();
+        // 额外触感反馈: 轻提示
+        showToast('记录已删除', 1500);
+      } else {
+        alert('记录不存在');
+      }
+    };
+    
+    // 简单轻提示 (无三方库)
+    let toastTimer = null;
+    function showToast(msg, duration = 1800) {
+      let toastEl = document.getElementById('dynamicToast');
+      if (!toastEl) {
+        const div = document.createElement('div');
+        div.id = 'dynamicToast';
+        div.style.cssText = `
+          position: fixed;
+          bottom: 30px;
+          left: 50%;
+          transform: translateX(-50%) scale(0.9);
+          background: var(--card);
+          color: var(--text);
+          padding: 10px 20px;
+          border-radius: 60px;
+          font-size: 14px;
+          font-weight: 500;
+          z-index: 2000;
+          box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+          backdrop-filter: blur(8px);
+          border: 1px solid var(--border);
+          opacity: 0;
+          transition: 0.18s;
+          pointer-events: none;
+          white-space: nowrap;
+        `;
+        document.body.appendChild(div);
+        toastEl = div;
+      }
+      clearTimeout(toastTimer);
+      toastEl.innerText = msg;
+      toastEl.style.opacity = '1';
+      toastEl.style.transform = 'translateX(-50%) scale(1)';
+      toastTimer = setTimeout(() => {
+        if (toastEl) {
+          toastEl.style.opacity = '0';
+          toastEl.style.transform = 'translateX(-50%) scale(0.9)';
+        }
+      }, duration);
+    }
+    
+    // 今日打卡核心逻辑（增强交互）
+    function handleCheckIn() {
+      const records = getRecords();
+      const todayKey = getTodayKey();
+      if (records[todayKey]) {
+        showToast('🏅 今天已打卡，明天继续加油！', 1500);
+        return;
+      }
+      
+      // 使用现代美观的弹窗交互-自定义prompt替代 (使用对话框更友好)
+      // 移动端更优雅: 用模态窗风格? 由于原需求prompt简单，但为了提升体验做 mini 表单？
+      // 为保持与原设计一致但改进，仍用prompt但增加样式说明。
+      let sportType = prompt('🏃 运动类型：', '跑步');
+      if (sportType === null) return;
+      sportType = sportType.trim();
+      if (sportType === '') {
+        showToast('运动类型不能为空', 1000);
+        return;
+      }
+      let minutesInput = prompt('⏱️ 运动时长（分钟）：', '30');
+      if (minutesInput === null) return;
+      minutesInput = minutesInput.trim();
+      if (minutesInput === '' || isNaN(Number(minutesInput)) || Number(minutesInput) <= 0) {
+        showToast('请输入有效的分钟数 (>0)', 1200);
+        return;
+      }
+      const mins = parseInt(minutesInput, 10);
+      if (mins < 1) {
+        showToast('时长至少1分钟', 1000);
+        return;
+      }
+      
+      // 保存记录
+      records[todayKey] = {
+        type: sportType.substring(0, 30),
+        minute: mins,
+        timestamp: new Date().toISOString()
+      };
+      saveRecords(records);
+      refreshUI();
+      showToast(`✅ 打卡成功！ ${sportType} ${mins}分钟`, 1800);
+      
+      // 成就彩蛋：如果连续打卡达到3/7天，小提示
+      const { currentStreak } = computeStreaks(records);
+      if (currentStreak === 3) showToast('🌟 连续打卡3天！自律之星', 1500);
+      if (currentStreak === 7) showToast('🏆 黄金周连续打卡！太强了', 1800);
+    }
+    
+    // 导出数据为JSON文件, 且美化
+    function exportData() {
+      const records = getRecords();
+      if (Object.keys(records).length === 0) {
+        alert('暂无打卡记录可导出');
+        return;
+      }
+      const exportObj = {
+        exportTime: new Date().toLocaleString(),
+        totalDays: Object.keys(records).length,
+        records: records
+      };
+      const content = JSON.stringify(exportObj, null, 2);
+      const blob = new Blob([content], {type: 'application/json'});
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = `运动打卡_${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📁 导出记录成功', 1500);
+    }
+    
+    // 清空所有数据
+    function clearAllData() {
+      if (!confirm('⚠️ 此操作将删除全部打卡记录，无法恢复！确定清空吗？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      refreshUI();
+      showToast('🗑️ 已清空所有打卡数据', 1500);
+    }
+    
+    // 主题切换
+    function toggleTheme() {
+      const isDark = document.body.classList.contains('dark');
+      if (isDark) {
+        document.body.classList.remove('dark');
+        localStorage.setItem(THEME_KEY, 'light');
+        showToast('🌞 日间模式', 800);
+      } else {
+        document.body.classList.add('dark');
+        localStorage.setItem(THEME_KEY, 'dark');
+        showToast('🌙 夜间模式', 800);
+      }
+    }
+    
+    // 可选：每日提醒基于系统通知（需用户授权）和setInterval优化，避免重复提醒。
+    let reminderInterval = null;
+    function requestReminder() {
+      // 友好的询问，不使用阻塞confirm过多，改为优雅系统通知请求（通知权限）
+      if (Notification.permission === 'default') {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') startGentleReminder();
+        });
+      } else if (Notification.permission === 'granted') {
+        startGentleReminder();
+      } else {
+        // 如果拒绝，不再打扰，但保留本地设置标志？静默
+        console.log('通知权限未开启');
+      }
+    }
+    
+    function startGentleReminder() {
+      if (reminderInterval) clearInterval(reminderInterval);
+      // 每小时检查一次，在晚上7点到10点之间若未打卡则提示
+      reminderInterval = setInterval(() => {
+        const hour = new Date().getHours();
+        const records = getRecords();
+        const todayKey = getTodayKey();
+        if (!records[todayKey] && (hour >= 19 && hour <= 22)) {
+          // 仅在晚间提醒且今天未打卡时发送通知
+          if (Notification.permission === 'granted') {
+            new Notification('🏃 运动打卡提醒', {
+              body: '今天还没有运动打卡哦！记录你的努力吧～',
+              icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2310ac84"%3E%3Cpath d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"%3E%3C/path%3E%3C/svg%3E',
+              silent: false
+            });
+          } else if (document.hidden === false) {
+            showToast('🔔 记得今日运动打卡哟～', 2500);
+          }
+        }
+      }, 60 * 60 * 1000);
+    }
+    
+    // 初始化主题
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+      } else {
+        document.body.classList.remove('dark');
+      }
+    }
+    
+    // 显示今日日期UI
+    function setTodayDisplay() {
+      const todayDate = new Date();
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const year = todayDate.getFullYear();
+      const month = todayDate.getMonth() + 1;
+      const day = todayDate.getDate();
+      const weekday = weekdays[todayDate.getDay()];
+      document.getElementById('today').innerHTML = `📅 ${year}年${month}月${day}日 ${weekday} · 活力满满`;
+    }
+    
+    // 注册事件监听
+    function bindEvents() {
+      document.getElementById('checkinBtn').onclick = handleCheckIn;
+      document.getElementById('exportBtn').onclick = exportData;
+      document.getElementById('themeToggle').onclick = toggleTheme;
+      document.getElementById('clearAllBtn').onclick = clearAllData;
+    }
+    
+    // 初始化启动
+    function initApp() {
+      initTheme();
+      setTodayDisplay();
+      bindEvents();
+      refreshUI();
+      // 每日提醒 (不再弹出原生确认框，改用友好询问通知权限)
+      setTimeout(() => {
+        if (Notification && Notification.permission === 'default') {
+          const doNotify = confirm('🔔 开启每日运动提醒？ (将在晚间提醒打卡)');
+          if (doNotify) {
+            requestReminder();
+          } else {
+            // 静默不开启
+          }
+        } else if (Notification.permission === 'granted') {
+          startGentleReminder();
+        } else {
+          // 权限拒绝不再弹出提醒，但不会骚扰
+        }
+      }, 1000);
+    }
+    
+    initApp();
+  </script>
+</body>
+</html>
